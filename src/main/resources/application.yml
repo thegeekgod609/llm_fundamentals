@@ -1,0 +1,10 @@
+spring:
+  server:
+    port: 8080
+  application:
+    name: llm_fundamentals
+llm:
+  api:
+    model: ${LLM_MODEL} #gpt-6-luna
+    key: ${API_KEY}
+    baseURL: https://api.groq.com/openai #https://api.openai.com
