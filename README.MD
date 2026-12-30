@@ -128,9 +128,13 @@ Defined in `src/main/resources/application.yml`:
    (On Windows, use `mvnw.cmd spring-boot:run`.)
 
 3. Call the endpoint:
+   ```text
+   http://localhost:8080/api/v1/chat?query=Who is the POTUS
+   ```
+   Or using `curl` (URL-encoding spaces automatically):
    ```bash
    curl --get "http://localhost:8080/api/v1/chat" \
-     --data-urlencode "query=What is retrieval-augmented generation?"
+     --data-urlencode "query=Who is the POTUS"
    ```
 
 4. Run tests (requires `API_KEY` and `LLM_MODEL` to be set so the Spring context can load):
