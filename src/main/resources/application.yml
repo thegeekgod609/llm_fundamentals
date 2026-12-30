@@ -1,6 +1,6 @@
+server:
+  port: 8080
 spring:
-  server:
-    port: 8080
   application:
     name: llm_fundamentals
 llm:

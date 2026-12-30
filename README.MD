@@ -1,6 +1,6 @@
 # llm_fundamentals
 
-A minimal Spring Boot application that exposes a REST endpoint to forward user prompts to the OpenAI Chat Completions API using Spring's `RestClient`.
+A minimal Spring Boot application that exposes a REST endpoint to forward user prompts to Groq's OpenAI-compatible Chat Completions API using Spring's `RestClient`.
 
 ## Tech Stack
 
@@ -8,7 +8,7 @@ A minimal Spring Boot application that exposes a REST endpoint to forward user p
 - **Framework:** Spring Boot 4.2.1 (`spring-boot-starter-webmvc`)
 - **HTTP Client:** Spring `RestClient`
 - **Build Tool:** Maven (via bundled `mvnw` / `mvnw.cmd`)
-- **External API:** OpenAI Chat Completions (`POST https://api.openai.com/v1/chat/completions`)
+- **External API:** Groq OpenAI-compatible Chat Completions (`POST https://api.groq.com/openai/v1/chat/completions`)
 
 ## Project Structure
 
@@ -55,10 +55,10 @@ ChatService     (src/.../service/ChatService.java)
   ▼
 RestClient Bean (src/.../config/RestClientConfig.java)
   │
-  │  Base URL: https://api.openai.com/
-  │  Full URL: https://api.openai.com/v1/chat/completions
+  │  Base URL: ${llm.api.baseURL} (https://api.groq.com/openai)
+  │  Full URL: https://api.groq.com/openai/v1/chat/completions
   ▼
-OpenAI Chat Completions API
+Groq Chat Completions API
   │
   │  Returns JSON completion response
   ▼
@@ -69,11 +69,11 @@ ChatService -> ChatController -> Client
 ### Step-by-Step Breakdown
 
 1. **Startup (`LlmFundamentalsApplication.java`)**
-   - `SpringApplication.run(...)` boots the Spring application context and embedded web server (default port `8080`).
+   - `SpringApplication.run(...)` boots the Spring application context and embedded web server (port `8080`, configured via `server.port`).
    - Spring loads `application.yml` and resolves the placeholders `${API_KEY}` and `${LLM_MODEL}` from environment variables (or system properties).
 
 2. **Client Bean Creation (`RestClientConfig.java`)**
-   - `@Configuration` registers a singleton `RestClient` bean configured with base URL `https://api.openai.com/`.
+   - `@Configuration` registers a singleton `RestClient` bean configured with `baseUrl` injected from `llm.api.baseURL` (currently `https://api.groq.com/openai`).
    - This bean is constructor-injected into `ChatService`.
 
 3. **Incoming HTTP Request (`ChatController.java`)**
@@ -108,16 +108,17 @@ Defined in `src/main/resources/application.yml`:
 
 | Property | Env Variable | Purpose |
 | --- | --- | --- |
+| `server.port` | — | HTTP server port (`8080`) |
 | `spring.application.name` | — | Application name (`llm_fundamentals`) |
 | `llm.api.model` | `LLM_MODEL` | Model identifier sent in the request payload |
 | `llm.api.key` | `API_KEY` | Bearer token for the `Authorization` header |
-| `llm.api.baseURL` | — | Declared as `https://api.openai.com` (see Notes below) |
+| `llm.api.baseURL` | — | Base URL for the API (`https://api.groq.com/openai`; swap to `https://api.openai.com` for OpenAI) |
 
 ## Running the Application
 
 1. Export the required environment variables:
    ```bash
-   export API_KEY="your-openai-api-key"
+   export API_KEY="your-groq-api-key"
    export LLM_MODEL="your-model-name"
    ```
 
@@ -144,6 +145,5 @@ Defined in `src/main/resources/application.yml`:
 
 ## Notes
 
-- `llm.api.baseURL` is defined in `application.yml`, but `RestClientConfig` currently hardcodes `"https://api.openai.com/"` instead of reading that property.
-- `server.port: 8080` is nested under `spring:` (`spring.server.port`) in `application.yml`; Spring Boot uses `8080` by default regardless.
-- The endpoint returns the raw JSON response string from OpenAI without parsing or extracting only the assistant's message content.
+- To use OpenAI directly (or another OpenAI-compatible provider), update `llm.api.baseURL` in `src/main/resources/application.yml` and provide a matching `API_KEY` and `LLM_MODEL`.
+- The endpoint returns the raw JSON response string from the LLM API without parsing or extracting only the assistant's message content.
